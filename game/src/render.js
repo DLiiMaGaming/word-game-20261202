@@ -2,10 +2,10 @@
 // main.js calls draw(game) after every input, and draw rebuilds the screen from
 // the state alone, so the screenshots stage exactly what a player would see.
 import { PALETTE } from './config.js';
+import { BONUS_WORD_POINTS, STAR_CUTS } from './config.js';
 import { PHASE_OVER, PHASE_PLAY, PHASE_ROUND_DONE, PHASE_TITLE, currentRound, maxScore } from './state.js';
 import { correctPositions } from './swap.js';
 import { ROUNDS } from './words.js';
-import { STAR_CUTS } from './config.js';
 
 const FEED_COLOUR = { word: PALETTE.good, nonword: PALETTE.danger, win: PALETTE.accent, none: PALETTE.muted };
 
@@ -22,8 +22,9 @@ function tileHtml(letter, index, right, selected) {
   return `<button class="${cls}" data-tile="${index}" aria-label="letter ${letter}">${letter}</button>`;
 }
 
-function gapHtml(gap, selected) {
-  return `<button class="gap${selected ? ' gap-selected' : ''}" data-gap="${gap}" aria-label="swap letters ${gap + 1} and ${gap + 2}">⇄</button>`;
+function gapHtml(gap, selected, hinted) {
+  const cls = ['gap', selected ? 'gap-selected' : '', hinted ? 'gap-hint' : ''].join(' ');
+  return `<button class="${cls}" data-gap="${gap}" aria-label="swap letters ${gap + 1} and ${gap + 2}">⇄</button>`;
 }
 
 function roundDots(game) {
@@ -39,14 +40,21 @@ function playScreen(game) {
   const cells = [];
   game.word.split('').forEach((letter, i) => {
     cells.push(tileHtml(letter, i, right.includes(i), i === game.selectedTile));
-    if (i < game.word.length - 1) cells.push(gapHtml(i, i === game.cursor));
+    if (i < game.word.length - 1) cells.push(gapHtml(i, i === game.cursor, i === game.hintGap));
   });
   const chips = game.bonusWords.length > 0
     ? `<div class="chips"><span class="chips-label">Real words found:</span>${game.bonusWords.map((w) => `<span class="chip">${w}</span>`).join('')}</div>`
     : '<div class="chips"><span class="chips-label">Land on a real word for +40 — it does not have to be the target.</span></div>';
   const doneBanner = game.phase === PHASE_ROUND_DONE
     ? `<div class="banner"><div class="banner-title">Round ${game.roundIndex + 1} done! +${game.lastRoundScore} pts</div>
+       <div class="banner-detail">Par ${game.par} · ${game.moves} move${game.moves === 1 ? '' : 's'} · detours: ${game.bonusWords.length > 0 ? `${game.bonusWords.join(', ').toUpperCase()} (+${game.bonusWords.length * BONUS_WORD_POINTS})` : 'none'}</div>
        <button class="big-button" data-action="next">${game.roundIndex + 1 >= ROUNDS.length ? 'See your score' : 'Next round'} ⏎</button></div>`
+    : '';
+  const toolbar = game.phase === PHASE_PLAY
+    ? `<div class="toolbar">
+       <button class="tool-button" data-action="hint" ${game.hintsLeft === 0 ? 'disabled' : ''}>HINT · ${game.hintsLeft} left (H)</button>
+       <button class="tool-button" data-action="undo" ${game.history.length === 0 ? 'disabled' : ''}>UNDO (U)</button>
+     </div>`
     : '';
   return `
     <div class="goal"><span class="goal-label">TURN</span><span class="goal-word">${round.start}</span>
@@ -60,6 +68,7 @@ function playScreen(game) {
       <span>Moves <b>${game.moves}</b> · Par <b>${game.par}</b></span>
       <span>Score <b>${game.score}</b></span>
     </div>
+    ${toolbar}
     <div class="controls-hint">Click two neighbour tiles to swap them · ← → move the ⇄ cursor · Space swaps · every green tile already sits in the target</div>
     ${doneBanner}`;
 }
@@ -72,9 +81,10 @@ function titleScreen(game) {
       <div class="howto-step"><span class="howto-num">1</span><span><b>Swap neighbours.</b> Click two tiles side by side — or move the ⇄ cursor with ← → and press Space — to swap one pair of letters.</span></div>
       <div class="howto-step"><span class="howto-num">2</span><span><b>Turn the start word into the target word.</b> Green tiles already sit where the target wants them.</span></div>
       <div class="howto-step"><span class="howto-num">3</span><span><b>The twist: detour through real words.</b> Every stop that spells a real word pays +40 — a word you did not need, found on the way. Finish in par moves for +50.</span></div>
+      <div class="howto-step"><span class="howto-num">4</span><span><b>Stuck? HINT (H) lights up your next swap — 3 per game, free. UNDO (U) takes a swap back.</b> A hint never swaps for you, and undo never pays a word twice.</span></div>
     </div>
     <div class="demo"><span class="demo-word">CARE</span><span class="demo-arrow">→</span><span class="demo-word demo-good">ACRE +40</span><span class="demo-arrow">→</span><span class="demo-word demo-good">RACE</span><span class="demo-note">the detour pays</span></div>
-    <button class="big-button" data-action="start">▶ PLAY — 6 rounds, about 3 minutes</button>
+    <button class="big-button" data-action="start">▶ PLAY — 7 rounds, about 4 minutes</button>
     <div class="best-line">${game.best > 0 ? `Best score: ${game.best}` : 'No score yet — be the first to climb the ladder.'}</div>`;
 }
 

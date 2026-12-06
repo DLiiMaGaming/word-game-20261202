@@ -18,6 +18,8 @@ const WORD_LIST = [
   'stop', 'post', 'spot', 'pots', 'tops', 'opts',
   // Round 6: listen / silent.
   'listen', 'silent', 'inlets', 'tinsel', 'enlist',
+  // Round 7: leap / pale.
+  'leap', 'pale', 'peal', 'plea',
 ];
 
 const WORDS = new Set(WORD_LIST);
@@ -28,7 +30,7 @@ export function isWord(word) {
 }
 
 /**
- * The six rounds, easiest first. `start` and `target` share their letters;
+ * The seven rounds, easiest first. `start` and `target` share their letters;
  * `hint` is the clue shown under the goal; `bonus` lists the real words a
  * detour can pay for on this round.
  */
@@ -66,7 +68,13 @@ export const ROUNDS = [
   {
     start: 'listen',
     target: 'silent',
-    hint: 'Hear quietly becomes wordless. The finale — find INLETS too.',
+    hint: 'Hear quietly becomes wordless. Find INLETS on the way.',
     bonus: ['inlets'],
+  },
+  {
+    start: 'leap',
+    target: 'pale',
+    hint: 'A jump becomes pale. The last rung — PEAL and PLEA hide here.',
+    bonus: ['peal', 'plea'],
   },
 ];

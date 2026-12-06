@@ -1,12 +1,16 @@
 // SWAPLADDER — an original word game for the make.fun bounty "Build a Word Game People Want
-// to Play". Six rounds, one rule: turn the start word into the target word by swapping
+// to Play". Seven rounds, one rule: turn the start word into the target word by swapping
 // neighbouring letters only. Green tiles already sit where the target wants them, and every
 // stop that spells a real word pays a detour bonus, so the shortest path is not always the
-// best-paying one. The game itself is plain static files under game/ (index.html plus its ES
+// best-paying one. Stuck players get 3 free hints a game (each lights up the next swap
+// toward the target) and an undo that takes a swap back without ever paying a word twice.
+// The game itself is plain static files under game/ (index.html plus its ES
 // modules, no library and no network request), and this program hands it in: it copies game/
 // and screenshots/ from beside this file to /output and writes /output/dossier.json, the
 // summary the judge reads, with the vendored make.fun library. Screenshots go in
 // screenshots/ (3 or 4 PNG or JPEG files; the first by name is the cover), then run this file.
+// v2 (final): a seventh round (LEAP to PALE, with PEAL and PLEA hiding in its letters),
+// the hint and undo controls, and a round-done breakdown of par, moves and detours.
 //
 // To play it locally, run `node serve.ts` and open http://localhost:8080.
 // When MAKEFUN_OUTPUT_DIR is set it stands in for /output, so a local run looks like:

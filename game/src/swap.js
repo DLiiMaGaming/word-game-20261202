@@ -87,6 +87,24 @@ export function swapAt(word, gap) {
   return arr.join('');
 }
 
+/**
+ * The gap whose swap brings `word` closest to `target`, measured by the
+ * cheapest swaps still needed after the move; the lowest gap wins a tie.
+ * A hint is exactly this gap: one step along a shortest path, never a guess.
+ */
+export function bestGapToward(word, target) {
+  let best = null;
+  let bestLeft = Infinity;
+  for (let gap = 0; gap < word.length - 1; gap += 1) {
+    const left = minSwaps(swapAt(word, gap), target);
+    if (left < bestLeft) {
+      bestLeft = left;
+      best = gap;
+    }
+  }
+  return best;
+}
+
 /** Positions where `word` already matches `target` letter for letter. */
 export function correctPositions(word, target) {
   const out = [];

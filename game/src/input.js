@@ -1,6 +1,7 @@
 // Keyboard and mouse input. Every control is also on screen as a button, so the
-// game plays with keyboard alone, mouse alone, or both.
-import { PHASE_OVER, PHASE_PLAY, PHASE_ROUND_DONE, PHASE_TITLE, nextRound, startGame, swapGap } from './state.js';
+// game plays with keyboard alone, mouse alone, or both. H spends a hint, U
+// undoes the last swap; both are buttons too, in the toolbar under the score.
+import { PHASE_OVER, PHASE_PLAY, PHASE_ROUND_DONE, PHASE_TITLE, nextRound, startGame, swapGap, undoSwap, useHint } from './state.js';
 
 export function createInput(root, game, onChange, playSound) {
 
@@ -11,6 +12,20 @@ export function createInput(root, game, onChange, playSound) {
       else if (event.bonus) playSound('word');
       else if (event.isWord) playSound('swap');
       else playSound('swap');
+      onChange();
+    }
+  }
+
+  function actHint() {
+    if (useHint(game) !== null) {
+      playSound('hint');
+      onChange();
+    }
+  }
+
+  function actUndo() {
+    if (undoSwap(game) !== null) {
+      playSound('undo');
       onChange();
     }
   }
@@ -43,6 +58,14 @@ export function createInput(root, game, onChange, playSound) {
       onChange();
       return;
     }
+    if ((event.key === 'h' || event.key === 'H') && game.phase === PHASE_PLAY) {
+      actHint();
+      return;
+    }
+    if ((event.key === 'u' || event.key === 'U') && game.phase === PHASE_PLAY) {
+      actUndo();
+      return;
+    }
     if ((event.key === 'r' || event.key === 'R') && game.phase === PHASE_OVER) {
       startGame(game);
       playSound('start');
@@ -62,6 +85,10 @@ export function createInput(root, game, onChange, playSound) {
         nextRound(game);
         playSound('start');
         onChange();
+      } else if (action.dataset.action === 'hint') {
+        actHint();
+      } else if (action.dataset.action === 'undo') {
+        actUndo();
       }
       return;
     }

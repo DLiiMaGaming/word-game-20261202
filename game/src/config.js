@@ -12,6 +12,8 @@ export const ROUND_FLOOR = 20;
 export const BONUS_WORD_POINTS = 40;
 /** Extra points for finishing a round in exactly par moves. */
 export const PAR_PERFECT_BONUS = 50;
+/** Hints in one whole game: each one lights up the next swap toward the target. */
+export const HINTS_PER_GAME = 3;
 
 /** Stars on the end screen, by total score out of the maximum below. */
 export const STAR_CUTS = [0.5, 0.7, 0.75];
